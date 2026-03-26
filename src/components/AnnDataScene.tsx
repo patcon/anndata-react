@@ -68,8 +68,8 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
   const activeTextures = heatmapTextures ?? demoTextures
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
-  // z-offset where varm panels start (past all var column strips)
-  const varmBaseZ = d / 2 + varColKeys.length * (1 + GAP) + GAP + 0.5
+  // z-offset where varm panels start (past all var column strips, each now GAP thick)
+  const varmBaseZ = d / 2 + varColKeys.length * 2 * GAP + GAP * 1.5
 
   return (
     <>
@@ -98,13 +98,13 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         />
       ))}
 
-      {/* obs columns — labeled strips to the right of X, one per key */}
+      {/* obs columns — thin strips to the right of X; width=GAP, depth=d */}
       {obsColKeys.map((key, i) => (
         <DataPanel
           key={key}
           label={key}
-          position={[w / 2 + GAP + 0.5 + i * (1 + GAP), 0, 0]}
-          size={[1, SLAB, d]}
+          position={[w / 2 + GAP + GAP / 2 + i * 2 * GAP, 0, 0]}
+          size={[GAP, SLAB, d]}
           color={OBS_COLOR}
           opacity={opacity}
           dimInfo={`obs['${key}'] — ${dims.n_obs} obs`}
@@ -113,13 +113,13 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         />
       ))}
 
-      {/* var columns — labeled strips behind X, one per key */}
+      {/* var columns — thin strips behind X; width=w, depth=GAP */}
       {varColKeys.map((key, i) => (
         <DataPanel
           key={key}
           label={key}
-          position={[0, 0, -(d / 2 + GAP + 0.5 + i * (1 + GAP))]}
-          size={[w, SLAB, 1]}
+          position={[0, 0, -(d / 2 + GAP + GAP / 2 + i * 2 * GAP)]}
+          size={[w, SLAB, GAP]}
           color={VAR_COLOR}
           opacity={opacity}
           dimInfo={`var['${key}'] — ${dims.n_vars} vars`}
@@ -145,15 +145,16 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         )
       })}
 
-      {/* varm — 3D blocks behind var; each panel 1-deep with gap between */}
+      {/* varm — slabs behind var; width=w, height=k*GAP, depth=GAP */}
       {varmKeys.map((key, i) => {
         const k = varmDims[key] ?? 1
+        const h = k * GAP
         return (
           <DataPanel
             key={key}
             label={key}
-            position={[0, -k / 2, -(varmBaseZ + i * (1 + GAP))]}
-            size={[w, k, 1]}
+            position={[0, -h / 2, -(varmBaseZ + i * 2 * GAP)]}
+            size={[w, h, GAP]}
             color={VARM_COLOR}
             opacity={opacity}
             dimInfo={`varm['${key}'] — ${dims.n_vars} vars × ${k} dims`}
