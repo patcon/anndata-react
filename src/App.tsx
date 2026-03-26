@@ -1,120 +1,82 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useRef } from 'react'
+import { useH5AD } from './hooks/useH5AD'
+import { AnnDataScene } from './components/AnnDataScene'
+import type { AnnDataMetadata } from './types/anndata'
+
+function DimensionSummary({ data }: { data: AnnDataMetadata }) {
+  return (
+    <span style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'monospace' }}>
+      {data.fileName} — {data.dims.n_obs.toLocaleString()} obs × {data.dims.n_vars.toLocaleString()} vars
+      {data.layerKeys.length > 0 && ` · ${data.layerKeys.length} layer${data.layerKeys.length > 1 ? 's' : ''}`}
+      {data.obsmKeys.length > 0 && ` · ${data.obsmKeys.length} embedding${data.obsmKeys.length > 1 ? 's' : ''}`}
+    </span>
+  )
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { loadingState, loadFile } = useH5AD()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const metadata = loadingState.status === 'loaded' ? loadingState.data : null
+  const isLoading = loadingState.status === 'loading'
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      <header style={{
+        padding: '8px 16px',
+        borderBottom: '1px solid #2e303a',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        background: '#16171d',
+        color: '#f3f4f6',
+        flexShrink: 0,
+      }}>
+        <span style={{ fontWeight: 600, fontSize: '15px' }}>AnnData Viewer</span>
+
         <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          disabled={isLoading}
+          onClick={() => inputRef.current?.click()}
+          style={{
+            padding: '4px 12px',
+            background: '#3b3d4a',
+            color: '#f3f4f6',
+            border: '1px solid #4b4d5a',
+            borderRadius: '4px',
+            cursor: isLoading ? 'not-allowed' : 'pointer',
+            fontSize: '13px',
+          }}
         >
-          Count is {count}
+          {isLoading ? 'Loading...' : 'Open .h5ad file'}
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".h5ad"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) loadFile(file)
+            e.target.value = ''
+          }}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {loadingState.status === 'loading' && loadingState.progress && (
+          <span style={{ color: '#9ca3af', fontSize: '13px' }}>{loadingState.progress}</span>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {loadingState.status === 'error' && (
+          <span style={{ color: '#f87171', fontSize: '13px' }}>Error: {loadingState.message}</span>
+        )}
+
+        {metadata && <DimensionSummary data={metadata} />}
+      </header>
+
+      <main style={{ flex: 1, position: 'relative' }}>
+        <AnnDataScene metadata={metadata} />
+      </main>
+    </div>
   )
 }
 
