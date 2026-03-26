@@ -1,75 +1,44 @@
-# Anndata-React
+# anndata-react
 
-Components for working with anndata objects and exports. For rendering visual elements.
+An interactive 3D visualization of [AnnData](https://anndata.readthedocs.io/) objects in the browser. Upload any `.h5ad` file and explore its structure as a live 3D scene.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## What it shows
 
-Currently, two official plugins are available:
+Each component of the AnnData object is rendered as a labeled 3D panel:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Component | Description | Position in scene |
+|-----------|-------------|-------------------|
+| **X** | Main expression matrix (n_obs × n_vars) | Center |
+| **obs** | Cell/observation metadata | Right slab |
+| **var** | Gene/variable metadata | Top slab |
+| **obsm** | Embeddings (PCA, UMAP, …) | Left stack, one panel per key |
+| **varm** | Variable embeddings | Above var, one panel per key |
+| **layers** | Alternative matrices (counts, normalized, …) | Stacked below X |
 
-## React Compiler
+Panels scale proportionally to actual data dimensions once a file is loaded. Before loading, a demo scene uses realistic PBMC 3k proportions (2,638 obs × 1,838 vars).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Usage
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open `http://localhost:5173`, then click **Open .h5ad file** to load any AnnData file.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Drag to rotate
+- Scroll to zoom
+- Right-click drag to pan
+- Hover over a panel to see its dimensions
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## How it works
+
+- **[h5wasm](https://github.com/usnistgov/h5wasm)** reads `.h5ad` files entirely in the browser via WebAssembly — no server needed. Only metadata (shapes and key names) is loaded, not the full expression matrix.
+- **[@react-three/fiber](https://docs.pmnd.rs/react-three-fiber)** renders the Three.js scene declaratively in React.
+- **[@react-three/drei](https://github.com/pmndrs/drei)** provides OrbitControls, Text labels, and HTML tooltips.
+
+## Tech stack
+
+- React 19 + TypeScript + Vite
+- Three.js via @react-three/fiber + @react-three/drei
+- h5wasm (HDF5 in WebAssembly)
