@@ -42,6 +42,9 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
   const baseColor = new Color(color)
   const emissiveColor = (hovered || forceHovered) ? baseColor.clone().multiplyScalar(0.3) : new Color(0, 0, 0)
 
+  // Labels fade less aggressively than meshes — floor at 0.2 opacity so they stay faintly visible
+  const labelOpacity = Math.max(0.2, opacity)
+
   const flippedAnchor = { left: 'right', center: 'center', right: 'left' } as const
 
   const radius = Math.min(size[0], size[1], size[2]) * 0.3
@@ -93,10 +96,12 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
         position={[0, size[1] / 2 + labelYOffset, size[2] / 2 + 0.05]}
         fontSize={0.3}
         color="white"
+        fillOpacity={labelOpacity}
         anchorX={labelAnchorX}
         anchorY="bottom"
         outlineWidth={0.02}
         outlineColor="black"
+        outlineOpacity={labelOpacity}
       >
         {label}
       </Text>
