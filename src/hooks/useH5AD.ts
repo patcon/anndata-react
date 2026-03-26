@@ -70,6 +70,23 @@ export function useH5AD() {
       const obsColCount = safeKeys(f, 'obs').length
       const varColCount = safeKeys(f, 'var').length
 
+      function readDims(group: string, keys: string[]): Record<string, number> {
+        const dims: Record<string, number> = {}
+        for (const key of keys) {
+          try {
+            const ds = f.get(`${group}/${key}`)
+            if (ds instanceof h5wasm.Dataset) {
+              const shape = (ds as InstanceType<typeof h5wasm.Dataset>).shape
+              dims[key] = shape ? shape[shape.length - 1] : 1
+            }
+          } catch { /* skip */ }
+        }
+        return dims
+      }
+
+      const obsmDims = readDims('obsm', obsmKeys)
+      const varmDims = readDims('varm', varmKeys)
+
       f.close()
       FS.unlink('/work/data.h5ad')
 
@@ -80,6 +97,8 @@ export function useH5AD() {
         varmKeys,
         obspKeys,
         varpKeys,
+        obsmDims,
+        varmDims,
         obsColCount,
         varColCount,
         fileName: file.name,

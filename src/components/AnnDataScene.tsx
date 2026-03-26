@@ -10,6 +10,8 @@ const DEMO_METADATA: AnnDataMetadata = {
   varmKeys: ['PCs'],
   obspKeys: [],
   varpKeys: [],
+  obsmDims: { X_pca: 50, X_umap: 2, X_tsne: 2 },
+  varmDims: { PCs: 50 },
   obsColCount: 5,
   varColCount: 3,
   fileName: 'demo',
@@ -36,7 +38,7 @@ interface SceneContentProps {
 }
 
 function SceneContent({ metadata, isDemo }: SceneContentProps) {
-  const { dims, layerKeys, obsmKeys, varmKeys } = metadata
+  const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims } = metadata
   const { w, d } = computeScale(dims.n_obs, dims.n_vars)
   const opacity = isDemo ? 0.5 : 0.85
   const SLAB = 0.05  // thickness of flat panels
@@ -86,31 +88,37 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
         dimInfo={`${dims.n_vars} vars × ${metadata.varColCount} cols`}
       />
 
-      {/* obsm — flat placeholder strips alongside obs edge (left side), depth to come */}
-      {obsmKeys.map((key, i) => (
-        <DataPanel
-          key={key}
-          label={key}
-          position={[-(w / 2 + 0.5 + i), 0, 0]}
-          size={[1, SLAB, d]}
-          color={OBSM_COLOR}
-          opacity={opacity}
-          dimInfo={`obsm['${key}']`}
-        />
-      ))}
+      {/* obsm — 3D blocks alongside left edge; depth downward = number of components */}
+      {obsmKeys.map((key, i) => {
+        const k = obsmDims[key] ?? 1
+        return (
+          <DataPanel
+            key={key}
+            label={key}
+            position={[-(w / 2 + 0.5 + i), -k / 2, 0]}
+            size={[1, k, d]}
+            color={OBSM_COLOR}
+            opacity={opacity}
+            dimInfo={`obsm['${key}'] — ${dims.n_obs} obs × ${k} dims`}
+          />
+        )
+      })}
 
-      {/* varm — flat placeholder strips alongside var edge, depth to come */}
-      {varmKeys.map((key, i) => (
-        <DataPanel
-          key={key}
-          label={key}
-          position={[0, 0, -(d / 2 + 1.5 + i)]}
-          size={[w, SLAB, 1]}
-          color={VARM_COLOR}
-          opacity={opacity}
-          dimInfo={`varm['${key}']`}
-        />
-      ))}
+      {/* varm — 3D blocks alongside back edge; depth downward = number of components */}
+      {varmKeys.map((key, i) => {
+        const k = varmDims[key] ?? 1
+        return (
+          <DataPanel
+            key={key}
+            label={key}
+            position={[0, -k / 2, -(d / 2 + 1.5 + i)]}
+            size={[w, k, 1]}
+            color={VARM_COLOR}
+            opacity={opacity}
+            dimInfo={`varm['${key}'] — ${dims.n_vars} vars × ${k} dims`}
+          />
+        )
+      })}
 
       {isDemo && (
         <Html position={[0, 0.5, d / 2 + 1]} center>
