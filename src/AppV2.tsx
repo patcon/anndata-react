@@ -29,7 +29,7 @@ export function AppV2() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <header style={{
-        padding: '8px 16px',
+        padding: '8px 90px 8px 16px',
         borderBottom: '1px solid #2e303a',
         display: 'flex',
         alignItems: 'center',
