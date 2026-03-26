@@ -34,13 +34,13 @@ const X_COLOR = '#6aac35'
 
 interface SceneContentProps {
   metadata: AnnDataMetadata
-  isDemo: boolean
+  opacity: number
 }
 
-function SceneContent({ metadata, isDemo }: SceneContentProps) {
+function SceneContent({ metadata, opacity: opacityProp }: SceneContentProps) {
   const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims, obsColKeys, varColKeys } = metadata
   const { w, d } = computeScale(dims.n_obs, dims.n_vars)
-  const opacity = isDemo ? 0.5 : 0.85
+  const opacity = opacityProp
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
   // z-offset where varm panels start (past all var column strips)
@@ -139,9 +139,10 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
 
 interface AnnDataSceneProps {
   metadata: AnnDataMetadata | null
+  opacity: number
 }
 
-export function AnnDataScene({ metadata }: AnnDataSceneProps) {
+export function AnnDataScene({ metadata, opacity }: AnnDataSceneProps) {
   const activeMetadata = metadata ?? DEMO_METADATA
   const isDemo = metadata === null
 
@@ -154,7 +155,7 @@ export function AnnDataScene({ metadata }: AnnDataSceneProps) {
       <directionalLight position={[10, 10, 5]} intensity={0.8} />
       <OrbitControls enableDamping dampingFactor={0.05} />
       <gridHelper args={[30, 30, '#2e303a', '#232530']} />
-      <SceneContent metadata={activeMetadata} isDemo={isDemo} />
+      <SceneContent metadata={activeMetadata} opacity={opacity} />
     </Canvas>
   )
 }

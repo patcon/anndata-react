@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useH5AD } from './hooks/useH5AD'
 import { AnnDataScene } from './components/AnnDataScene'
 import type { AnnDataMetadata } from './types/anndata'
@@ -16,6 +16,7 @@ function DimensionSummary({ data }: { data: AnnDataMetadata }) {
 function App() {
   const { loadingState, loadFile } = useH5AD()
   const inputRef = useRef<HTMLInputElement>(null)
+  const [opacity, setOpacity] = useState(0.95)
 
   const metadata = loadingState.status === 'loaded' ? loadingState.data : null
   const isLoading = loadingState.status === 'loading'
@@ -71,10 +72,23 @@ function App() {
         )}
 
         {metadata && <DimensionSummary data={metadata} />}
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#9ca3af', marginLeft: 'auto' }}>
+          Opacity
+          <input
+            type="range"
+            min={0.1}
+            max={1}
+            step={0.01}
+            value={opacity}
+            onChange={(e) => setOpacity(parseFloat(e.target.value))}
+            style={{ width: '80px', accentColor: '#6aac35' }}
+          />
+        </label>
       </header>
 
       <main style={{ flex: 1, position: 'relative' }}>
-        <AnnDataScene metadata={metadata} />
+        <AnnDataScene metadata={metadata} opacity={opacity} />
       </main>
     </div>
   )
