@@ -17,9 +17,10 @@ interface DataPanelProps {
   labelRotationY?: number
   labelAnchorX?: 'left' | 'center' | 'right'
   heatmapTexture?: CanvasTexture | null
+  hideBox?: boolean
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<Mesh>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,6 +46,7 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
     <group position={position}>
       <mesh
         ref={meshRef}
+        visible={!hideBox}
         onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}
         onPointerOut={() => setHovered(false)}
       >

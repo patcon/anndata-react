@@ -82,6 +82,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         opacity={opacity}
         dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
         heatmapTexture={activeTextures?.X}
+        hideBox={nanTransparent}
       />
 
       {/* layers — same footprint as X, stacked below with gap between each */}
@@ -95,6 +96,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
           opacity={opacity}
           dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
           heatmapTexture={activeTextures?.layers[key]}
+          hideBox={nanTransparent}
         />
       ))}
 
