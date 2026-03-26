@@ -4,6 +4,7 @@ import { AppV2 } from './AppV2'
 
 function App() {
   const [version, setVersion] = useState<'v1' | 'v2'>('v2')
+  const [darkMode, setDarkMode] = useState(true)
 
   return (
     <>
@@ -34,7 +35,9 @@ function App() {
           </button>
         ))}
       </div>
-      {version === 'v1' ? <AppV1 /> : <AppV2 />}
+      {version === 'v1'
+        ? <AppV1 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
+        : <AppV2 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />}
     </>
   )
 }

@@ -2,11 +2,12 @@ import { useRef, useState } from 'react'
 import { useH5AD } from './hooks/useH5AD'
 import { useHeatmapTextures } from './hooks/useHeatmapTextures'
 import { AnnDataScene } from './components/AnnDataScene'
+import { getTheme } from './utils/theme'
 import type { AnnDataMetadata } from './types/anndata'
 
-function DimensionSummary({ data }: { data: AnnDataMetadata }) {
+function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: string }) {
   return (
-    <span style={{ color: '#9ca3af', fontSize: '13px', fontFamily: 'monospace' }}>
+    <span style={{ color, fontSize: '13px', fontFamily: 'monospace' }}>
       {data.fileName} — {data.dims.n_obs.toLocaleString()} obs × {data.dims.n_vars.toLocaleString()} vars
       {data.layerKeys.length > 0 && ` · ${data.layerKeys.length} layer${data.layerKeys.length > 1 ? 's' : ''}`}
       {data.obsmKeys.length > 0 && ` · ${data.obsmKeys.length} embedding${data.obsmKeys.length > 1 ? 's' : ''}`}
@@ -14,12 +15,18 @@ function DimensionSummary({ data }: { data: AnnDataMetadata }) {
   )
 }
 
-export function AppV2() {
+interface AppV2Props {
+  darkMode: boolean
+  onToggleDarkMode: () => void
+}
+
+export function AppV2({ darkMode, onToggleDarkMode }: AppV2Props) {
   const { loadingState, loadFile } = useH5AD()
   const inputRef = useRef<HTMLInputElement>(null)
   const [opacity, setOpacity] = useState(0.95)
   const [currentFile, setCurrentFile] = useState<File | null>(null)
   const [nanTransparent, setNanTransparent] = useState(false)
+  const t = getTheme(darkMode)
 
   const metadata = loadingState.status === 'loaded' ? loadingState.data : null
   const isLoading = loadingState.status === 'loading'
@@ -30,12 +37,12 @@ export function AppV2() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <header style={{
         padding: '8px 90px 8px 16px',
-        borderBottom: '1px solid #2e303a',
+        borderBottom: `1px solid ${t.border}`,
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
-        background: '#16171d',
-        color: '#f3f4f6',
+        background: t.bg,
+        color: t.text,
         flexShrink: 0,
       }}>
         <span style={{ fontWeight: 600, fontSize: '15px' }}>AnnData Viewer</span>
@@ -45,9 +52,9 @@ export function AppV2() {
           onClick={() => inputRef.current?.click()}
           style={{
             padding: '4px 12px',
-            background: '#3b3d4a',
-            color: '#f3f4f6',
-            border: '1px solid #4b4d5a',
+            background: t.buttonBg,
+            color: t.text,
+            border: `1px solid ${t.buttonBorder}`,
             borderRadius: '4px',
             cursor: isLoading ? 'not-allowed' : 'pointer',
             fontSize: '13px',
@@ -72,20 +79,20 @@ export function AppV2() {
         />
 
         {loadingState.status === 'loading' && loadingState.progress && (
-          <span style={{ color: '#9ca3af', fontSize: '13px' }}>{loadingState.progress}</span>
+          <span style={{ color: t.textSecondary, fontSize: '13px' }}>{loadingState.progress}</span>
         )}
 
         {heatmapStatus === 'loading' && (
-          <span style={{ color: '#9ca3af', fontSize: '13px' }}>Loading heatmap...</span>
+          <span style={{ color: t.textSecondary, fontSize: '13px' }}>Loading heatmap...</span>
         )}
 
         {loadingState.status === 'error' && (
           <span style={{ color: '#f87171', fontSize: '13px' }}>Error: {loadingState.message}</span>
         )}
 
-        {metadata && <DimensionSummary data={metadata} />}
+        {metadata && <DimensionSummary data={metadata} color={t.textSecondary} />}
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#9ca3af' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: t.textSecondary }}>
           <input
             type="checkbox"
             checked={nanTransparent}
@@ -95,7 +102,23 @@ export function AppV2() {
           NaN transparent
         </label>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#9ca3af', marginLeft: 'auto' }}>
+        <button
+          onClick={onToggleDarkMode}
+          style={{
+            padding: '4px 12px',
+            background: t.buttonBg,
+            color: t.text,
+            border: `1px solid ${t.buttonBorder}`,
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            minWidth: '52px',
+          }}
+        >
+          {darkMode ? 'Light' : 'Dark'}
+        </button>
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: t.textSecondary, marginLeft: 'auto' }}>
           Opacity
           <input
             type="range"
@@ -115,6 +138,7 @@ export function AppV2() {
           opacity={opacity}
           heatmapTextures={textures}
           nanTransparent={nanTransparent}
+          darkMode={darkMode}
         />
       </main>
     </div>

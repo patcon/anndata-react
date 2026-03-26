@@ -5,6 +5,7 @@ import { CanvasTexture, NearestFilter } from 'three'
 import { DataPanel } from './DataPanel'
 import type { AnnDataMetadata, HeatmapTextureMap } from '../types/anndata'
 import { paintHeatmapCanvas, generateDemoHeatmap } from '../utils/heatmap'
+import { getTheme } from '../utils/theme'
 
 const DEMO_METADATA: AnnDataMetadata = {
   dims: { n_obs: 2638, n_vars: 1838 },
@@ -176,20 +177,22 @@ interface AnnDataSceneProps {
   opacity: number
   heatmapTextures?: HeatmapTextureMap | null
   nanTransparent?: boolean
+  darkMode?: boolean
 }
 
-export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparent }: AnnDataSceneProps) {
+export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparent, darkMode = true }: AnnDataSceneProps) {
   const activeMetadata = metadata ?? DEMO_METADATA
+  const t = getTheme(darkMode)
 
   return (
     <Canvas
       camera={{ position: [10, 14, 16], fov: 45 }}
-      style={{ background: '#16171d' }}
+      style={{ background: t.canvasBg }}
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[10, 10, 5]} intensity={0.8} />
       <OrbitControls enableDamping dampingFactor={0.05} />
-      <gridHelper args={[30, 30, '#2e303a', '#232530']} />
+      <gridHelper args={[30, 30, t.gridPrimary, t.gridSecondary]} />
       <SceneContent
         metadata={activeMetadata}
         opacity={opacity}
