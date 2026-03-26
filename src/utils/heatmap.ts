@@ -9,29 +9,11 @@ function mulberry32(seed: number) {
   }
 }
 
-// Interpolate between two [r,g,b] colors at t in [0,1]
-function lerpColor(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
-  return [
-    Math.round(a[0] + (b[0] - a[0]) * t),
-    Math.round(a[1] + (b[1] - a[1]) * t),
-    Math.round(a[2] + (b[2] - a[2]) * t),
-  ]
-}
-
-const RED: [number, number, number] = [220, 20, 20]
-const YELLOW: [number, number, number] = [255, 255, 0]
-const GREEN: [number, number, number] = [0, 180, 0]
-
 function valueToColor(v: number, nanTransparent: boolean): [number, number, number, number] {
   if (isNaN(v)) return [255, 255, 255, nanTransparent ? 0 : 255]
-  const clamped = Math.max(-1, Math.min(1, v))
-  let rgb: [number, number, number]
-  if (clamped <= 0) {
-    rgb = lerpColor(RED, YELLOW, clamped + 1)  // -1→RED, 0→YELLOW
-  } else {
-    rgb = lerpColor(YELLOW, GREEN, clamped)    // 0→YELLOW, 1→GREEN
-  }
-  return [rgb[0], rgb[1], rgb[2], 255]
+  if (v > 0) return [0, 180, 0, 255]    // green
+  if (v < 0) return [220, 20, 20, 255]  // red
+  return [255, 255, 0, 255]             // yellow (exactly 0)
 }
 
 export function paintHeatmapCanvas(
