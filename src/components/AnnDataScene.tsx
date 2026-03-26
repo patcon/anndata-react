@@ -86,6 +86,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         heatmapTexture={activeTextures?.X}
         hideBox={nanTransparent}
         onHoverChange={(h) => setHoveredMatrixKey(h ? 'X' : null)}
+        labelYOffset={0}
       />
 
       {/* layers — same footprint as X, stacked below with gap between each */}
@@ -101,6 +102,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
           heatmapTexture={activeTextures?.layers[key]}
           hideBox={nanTransparent}
           onHoverChange={(h) => setHoveredMatrixKey(h ? key : null)}
+          labelYOffset={0}
         />
       ))}
 

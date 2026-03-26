@@ -19,9 +19,10 @@ interface DataPanelProps {
   heatmapTexture?: CanvasTexture | null
   hideBox?: boolean
   onHoverChange?: (hovered: boolean) => void
+  labelYOffset?: number
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false, onHoverChange }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false, onHoverChange, labelYOffset = 0.25 }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
 
   function handleOver(e: { stopPropagation: () => void }) {
@@ -84,7 +85,7 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
 
       <Text
         ref={textRef}
-        position={[0, size[1] / 2 + 0.25, size[2] / 2 + 0.05]}
+        position={[0, size[1] / 2 + labelYOffset, size[2] / 2 + 0.05]}
         fontSize={0.3}
         color="white"
         anchorX={labelAnchorX}
