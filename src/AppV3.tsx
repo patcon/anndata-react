@@ -154,6 +154,7 @@ export function AppV3({ darkMode, onToggleDarkMode }: AppV3Props) {
           nanTransparent={nanTransparent}
           darkMode={darkMode}
           heightScale={heightScale}
+          stackDims={true}
         />
       </main>
     </div>

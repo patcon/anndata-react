@@ -20,9 +20,10 @@ interface DataPanelProps {
   hideBox?: boolean
   onHoverChange?: (hovered: boolean) => void
   labelYOffset?: number
+  forceHovered?: boolean
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false, onHoverChange, labelYOffset = 0.25 }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false, onHoverChange, labelYOffset = 0.25, forceHovered = false }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
 
   function handleOver(e: { stopPropagation: () => void }) {
@@ -39,7 +40,7 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
   const textRef = useRef<any>(null)
 
   const baseColor = new Color(color)
-  const emissiveColor = hovered ? baseColor.clone().multiplyScalar(0.3) : new Color(0, 0, 0)
+  const emissiveColor = (hovered || forceHovered) ? baseColor.clone().multiplyScalar(0.3) : new Color(0, 0, 0)
 
   const flippedAnchor = { left: 'right', center: 'center', right: 'left' } as const
 

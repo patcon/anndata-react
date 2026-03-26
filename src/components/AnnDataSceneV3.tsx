@@ -42,9 +42,10 @@ interface SceneContentProps {
   heatmapTextures?: HeatmapTextureMap | null
   nanTransparent?: boolean
   heightScale?: number
+  stackDims?: boolean
 }
 
-function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTransparent = false, heightScale = 1 }: SceneContentProps) {
+function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTransparent = false, heightScale = 1, stackDims = false }: SceneContentProps) {
   const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims, obsColKeys, varColKeys } = metadata
   const { w, d } = computeScale(dims.n_obs, dims.n_vars)
   const opacity = opacityProp
@@ -69,6 +70,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
 
   const activeTextures = heatmapTextures ?? demoTextures
   const [hoveredMatrixKey, setHoveredMatrixKey] = useState<string | null>(null)
+  const [hoveredStackKey, setHoveredStackKey] = useState<string | null>(null)
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
   // z-offset where varm panels start (past all var column strips, each now GAP thick)
@@ -141,15 +143,34 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         )
       })}
 
-      {/* obsm — slabs to the left of X; width=GAP, height=k*GAP*heightScale, depth=d (matches X side) */}
+      {/* obsm — slabs to the left of X */}
       {obsmKeys.map((key, i) => {
         const k = obsmDims[key] ?? 1
+        const x = -(w / 2 + GAP + GAP / 2 + i * (GAP + GAP))
+        if (stackDims) {
+          const h_strip = GAP * heightScale
+          return Array.from({ length: k }, (_, dim) => (
+            <DataPanel
+              key={`${key}-${dim}`}
+              label={dim === 0 ? key : ''}
+              position={[x, -(dim * h_strip + h_strip / 2), 0]}
+              size={[GAP, h_strip, d]}
+              color={OBSM_COLOR}
+              opacity={opacity}
+              dimInfo={`obsm['${key}'] — ${dims.n_obs} obs × ${k} dims`}
+              labelRotationY={Math.PI / 2}
+              labelAnchorX="left"
+              forceHovered={hoveredStackKey === key}
+              onHoverChange={(h) => setHoveredStackKey(h ? key : null)}
+            />
+          ))
+        }
         const h = k * GAP * heightScale
         return (
           <DataPanel
             key={key}
             label={key}
-            position={[-(w / 2 + GAP + GAP / 2 + i * (GAP + GAP)), -h / 2, 0]}
+            position={[x, -h / 2, 0]}
             size={[GAP, h, d]}
             color={OBSM_COLOR}
             opacity={opacity}
@@ -160,15 +181,32 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         )
       })}
 
-      {/* varm — slabs behind var; width=w, height=k*GAP*heightScale, depth=GAP */}
+      {/* varm — slabs behind var */}
       {varmKeys.map((key, i) => {
         const k = varmDims[key] ?? 1
+        const z = -(varmBaseZ + i * 2 * GAP)
+        if (stackDims) {
+          const h_strip = GAP * heightScale
+          return Array.from({ length: k }, (_, dim) => (
+            <DataPanel
+              key={`${key}-${dim}`}
+              label={dim === 0 ? key : ''}
+              position={[0, -(dim * h_strip + h_strip / 2), z]}
+              size={[w, h_strip, GAP]}
+              color={VARM_COLOR}
+              opacity={opacity}
+              dimInfo={`varm['${key}'] — ${dims.n_vars} vars × ${k} dims`}
+              forceHovered={hoveredStackKey === key}
+              onHoverChange={(h) => setHoveredStackKey(h ? key : null)}
+            />
+          ))
+        }
         const h = k * GAP * heightScale
         return (
           <DataPanel
             key={key}
             label={key}
-            position={[0, -h / 2, -(varmBaseZ + i * 2 * GAP)]}
+            position={[0, -h / 2, z]}
             size={[w, h, GAP]}
             color={VARM_COLOR}
             opacity={opacity}
@@ -188,9 +226,10 @@ interface AnnDataSceneProps {
   nanTransparent?: boolean
   darkMode?: boolean
   heightScale?: number
+  stackDims?: boolean
 }
 
-export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparent, darkMode = true, heightScale = 1 }: AnnDataSceneProps) {
+export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparent, darkMode = true, heightScale = 1, stackDims = false }: AnnDataSceneProps) {
   const activeMetadata = metadata ?? DEMO_METADATA
   const t = getTheme(darkMode)
 
@@ -209,6 +248,7 @@ export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparen
         heatmapTextures={heatmapTextures}
         nanTransparent={nanTransparent}
         heightScale={heightScale}
+        stackDims={stackDims}
       />
     </Canvas>
   )
