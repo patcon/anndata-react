@@ -12,8 +12,8 @@ const DEMO_METADATA: AnnDataMetadata = {
   varpKeys: [],
   obsmDims: { X_pca: 50, X_umap: 2, X_tsne: 2 },
   varmDims: { PCs: 50 },
-  obsColCount: 5,
-  varColCount: 3,
+  obsColKeys: ['cluster_mask', 'kmeans_polis'],
+  varColKeys: ['zero_mask', 'content'],
   fileName: 'demo',
 }
 
@@ -38,11 +38,13 @@ interface SceneContentProps {
 }
 
 function SceneContent({ metadata, isDemo }: SceneContentProps) {
-  const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims } = metadata
+  const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims, obsColKeys, varColKeys } = metadata
   const { w, d } = computeScale(dims.n_obs, dims.n_vars)
   const opacity = isDemo ? 0.5 : 0.85
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
+  // z-offset where varm panels start (past all var column strips)
+  const varmBaseZ = d / 2 + varColKeys.length * (1 + GAP) + GAP + 0.5
 
   return (
     <>
@@ -69,25 +71,31 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
         />
       ))}
 
-      {/* obs — 1-unit strip to the right of X with gap */}
-      <DataPanel
-        label="obs"
-        position={[w / 2 + GAP + 0.5, 0, 0]}
-        size={[1, SLAB, d]}
-        color={OBS_COLOR}
-        opacity={opacity}
-        dimInfo={`${dims.n_obs} obs × ${metadata.obsColCount} cols`}
-      />
+      {/* obs columns — labeled strips to the right of X, one per key */}
+      {obsColKeys.map((key, i) => (
+        <DataPanel
+          key={key}
+          label={key}
+          position={[w / 2 + GAP + 0.5 + i * (1 + GAP), 0, 0]}
+          size={[1, SLAB, d]}
+          color={OBS_COLOR}
+          opacity={opacity}
+          dimInfo={`obs['${key}'] — ${dims.n_obs} obs`}
+        />
+      ))}
 
-      {/* var — 1-unit strip behind X with gap */}
-      <DataPanel
-        label="var"
-        position={[0, 0, -(d / 2 + GAP + 0.5)]}
-        size={[w, SLAB, 1]}
-        color={VAR_COLOR}
-        opacity={opacity}
-        dimInfo={`${dims.n_vars} vars × ${metadata.varColCount} cols`}
-      />
+      {/* var columns — labeled strips behind X, one per key */}
+      {varColKeys.map((key, i) => (
+        <DataPanel
+          key={key}
+          label={key}
+          position={[0, 0, -(d / 2 + GAP + 0.5 + i * (1 + GAP))]}
+          size={[w, SLAB, 1]}
+          color={VAR_COLOR}
+          opacity={opacity}
+          dimInfo={`var['${key}'] — ${dims.n_vars} vars`}
+        />
+      ))}
 
       {/* obsm — 3D blocks to the left of X; each panel 1-wide with gap between */}
       {obsmKeys.map((key, i) => {
@@ -112,7 +120,7 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
           <DataPanel
             key={key}
             label={key}
-            position={[0, -k / 2, -(d / 2 + 2 * GAP + 1.5 + i * (1 + GAP))]}
+            position={[0, -k / 2, -(varmBaseZ + i * (1 + GAP))]}
             size={[w, k, 1]}
             color={VARM_COLOR}
             opacity={opacity}

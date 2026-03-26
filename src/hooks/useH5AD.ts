@@ -67,8 +67,8 @@ export function useH5AD() {
       const varmKeys = safeKeys(f, 'varm')
       const obspKeys = safeKeys(f, 'obsp')
       const varpKeys = safeKeys(f, 'varp')
-      const obsColCount = safeKeys(f, 'obs').length
-      const varColCount = safeKeys(f, 'var').length
+      const obsColKeys = safeKeys(f, 'obs')
+      const varColKeys = safeKeys(f, 'var')
 
       function readDims(group: string, keys: string[]): Record<string, number> {
         const dims: Record<string, number> = {}
@@ -99,8 +99,8 @@ export function useH5AD() {
         varpKeys,
         obsmDims,
         varmDims,
-        obsColCount,
-        varColCount,
+        obsColKeys,
+        varColKeys,
         fileName: file.name,
       }
 

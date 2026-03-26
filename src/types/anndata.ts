@@ -12,8 +12,8 @@ export interface AnnDataMetadata {
   varpKeys: string[]
   obsmDims: Record<string, number>
   varmDims: Record<string, number>
-  obsColCount: number
-  varColCount: number
+  obsColKeys: string[]
+  varColKeys: string[]
   fileName: string
 }
 
