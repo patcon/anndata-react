@@ -10,9 +10,11 @@ interface DataPanelProps {
   color: string
   opacity?: number
   dimInfo?: string
+  labelRotationY?: number
+  labelAnchorX?: 'left' | 'center' | 'right'
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center' }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<Mesh>(null)
 
@@ -37,9 +39,10 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
 
       <Text
         position={[0, size[1] / 2 + 0.25, size[2] / 2 + 0.05]}
+        rotation={[0, labelRotationY, 0]}
         fontSize={0.3}
         color="white"
-        anchorX="center"
+        anchorX={labelAnchorX}
         anchorY="bottom"
         outlineWidth={0.02}
         outlineColor="black"

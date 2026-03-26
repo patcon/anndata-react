@@ -81,6 +81,8 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
           color={OBS_COLOR}
           opacity={opacity}
           dimInfo={`obs['${key}'] — ${dims.n_obs} obs`}
+          labelRotationY={Math.PI / 2}
+          labelAnchorX="left"
         />
       ))}
 
@@ -109,6 +111,8 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
             color={OBSM_COLOR}
             opacity={opacity}
             dimInfo={`obsm['${key}'] — ${dims.n_obs} obs × ${k} dims`}
+            labelRotationY={Math.PI / 2}
+            labelAnchorX="left"
           />
         )
       })}
