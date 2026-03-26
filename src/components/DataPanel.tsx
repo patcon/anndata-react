@@ -71,7 +71,7 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
 
       {hovered && dimInfo && (
         <Html
-          position={[0, size[1] / 2 + 0.6, size[2] / 2]}
+          position={[0, size[1] / 2 - 2, size[2] / 2]}
           center
           style={{ pointerEvents: 'none' }}
         >
