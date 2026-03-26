@@ -15,19 +15,12 @@ const DEMO_METADATA: AnnDataMetadata = {
   fileName: 'demo',
 }
 
-const MAX_WIDTH = 8
-const MAX_HEIGHT = 6
+const MAX_DIM = 10
 
+// X axis = n_vars direction, Z axis = n_obs direction, Y = vertical
 function computeScale(n_obs: number, n_vars: number) {
-  const aspect = n_vars / n_obs
-  let w = MAX_WIDTH
-  let h = MAX_HEIGHT
-  if (aspect > MAX_WIDTH / MAX_HEIGHT) {
-    h = MAX_WIDTH / aspect
-  } else {
-    w = MAX_HEIGHT * aspect
-  }
-  return { w, h }
+  const scale = MAX_DIM / Math.max(n_obs, n_vars)
+  return { w: n_vars * scale, d: n_obs * scale }
 }
 
 const LAYER_COLORS = ['#4a9c2b', '#3d8a20', '#327815', '#27660a']
@@ -44,82 +37,83 @@ interface SceneContentProps {
 
 function SceneContent({ metadata, isDemo }: SceneContentProps) {
   const { dims, layerKeys, obsmKeys, varmKeys } = metadata
-  const { w, h } = computeScale(dims.n_obs, dims.n_vars)
+  const { w, d } = computeScale(dims.n_obs, dims.n_vars)
   const opacity = isDemo ? 0.5 : 0.85
+  const SLAB = 0.05  // thickness of flat panels
 
   return (
     <>
-      {/* X matrix — center */}
+      {/* X — flat on ground plane. X axis = n_vars, Z axis = n_obs */}
       <DataPanel
         label="X"
         position={[0, 0, 0]}
-        size={[w, h, 0.25]}
+        size={[w, SLAB, d]}
         color={X_COLOR}
         opacity={opacity}
         dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
       />
 
-      {/* layers — stacked beneath X */}
+      {/* layers — same footprint as X, 1 unit below each */}
       {layerKeys.map((key, i) => (
         <DataPanel
           key={key}
           label={`layers['${key}']`}
-          position={[i * 0.18, -(h / 2 + 0.125 + 0.05 + i * 0.22), -i * 0.08]}
-          size={[w, h, 0.15]}
+          position={[0, -(i + 1), 0]}
+          size={[w, SLAB, d]}
           color={LAYER_COLORS[i % LAYER_COLORS.length]}
           opacity={opacity}
           dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
         />
       ))}
 
-      {/* obs — vertical slab to the right */}
+      {/* obs — 1-unit strip alongside the obs (Z) edge of X, on the ground plane */}
       <DataPanel
         label="obs"
-        position={[w / 2 + 0.7, 0, 0]}
-        size={[1.2, h, 0.15]}
+        position={[w / 2 + 0.5, 0, 0]}
+        size={[1, SLAB, d]}
         color={OBS_COLOR}
         opacity={opacity}
         dimInfo={`${dims.n_obs} obs × ${metadata.obsColCount} cols`}
       />
 
-      {/* var — horizontal slab above X */}
+      {/* var — 1-unit strip alongside the var (X) edge of X, on the ground plane */}
       <DataPanel
         label="var"
-        position={[0, h / 2 + 0.5, 0]}
-        size={[w, 0.8, 0.15]}
+        position={[0, 0, -(d / 2 + 0.5)]}
+        size={[w, SLAB, 1]}
         color={VAR_COLOR}
         opacity={opacity}
         dimInfo={`${dims.n_vars} vars × ${metadata.varColCount} cols`}
       />
 
-      {/* obsm — stacked panels to the left, perpendicular */}
+      {/* obsm — flat placeholder strips alongside obs edge (left side), depth to come */}
       {obsmKeys.map((key, i) => (
         <DataPanel
           key={key}
           label={key}
-          position={[-(w / 2 + 0.2 + i * 0.35), 0, 0]}
-          size={[0.15, h, 0.8]}
+          position={[-(w / 2 + 0.5 + i), 0, 0]}
+          size={[1, SLAB, d]}
           color={OBSM_COLOR}
           opacity={opacity}
-          dimInfo={`obsm['${key}'] — ${dims.n_obs} obs`}
+          dimInfo={`obsm['${key}']`}
         />
       ))}
 
-      {/* varm — stacked panels above var */}
+      {/* varm — flat placeholder strips alongside var edge, depth to come */}
       {varmKeys.map((key, i) => (
         <DataPanel
           key={key}
           label={key}
-          position={[0, h / 2 + 1.1 + i * 0.35, 0]}
-          size={[w, 0.15, 0.5]}
+          position={[0, 0, -(d / 2 + 1.5 + i)]}
+          size={[w, SLAB, 1]}
           color={VARM_COLOR}
           opacity={opacity}
-          dimInfo={`varm['${key}'] — ${dims.n_vars} vars`}
+          dimInfo={`varm['${key}']`}
         />
       ))}
 
       {isDemo && (
-        <Html position={[0, -h / 2 - 1.5, 0]} center>
+        <Html position={[0, 0.5, d / 2 + 1]} center>
           <div style={{
             color: 'rgba(255,255,255,0.5)',
             fontSize: '13px',
@@ -145,7 +139,7 @@ export function AnnDataScene({ metadata }: AnnDataSceneProps) {
 
   return (
     <Canvas
-      camera={{ position: [8, 6, 12], fov: 45 }}
+      camera={{ position: [10, 14, 16], fov: 45 }}
       style={{ background: '#16171d' }}
     >
       <ambientLight intensity={0.6} />
