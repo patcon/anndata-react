@@ -18,10 +18,21 @@ interface DataPanelProps {
   labelAnchorX?: 'left' | 'center' | 'right'
   heatmapTexture?: CanvasTexture | null
   hideBox?: boolean
+  onHoverChange?: (hovered: boolean) => void
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture, hideBox = false, onHoverChange }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
+
+  function handleOver(e: { stopPropagation: () => void }) {
+    e.stopPropagation()
+    setHovered(true)
+    onHoverChange?.(true)
+  }
+  function handleOut() {
+    setHovered(false)
+    onHoverChange?.(false)
+  }
   const meshRef = useRef<Mesh>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const textRef = useRef<any>(null)
@@ -47,8 +58,8 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
       <mesh
         ref={meshRef}
         visible={!hideBox}
-        onPointerOver={(e) => { e.stopPropagation(); setHovered(true) }}
-        onPointerOut={() => setHovered(false)}
+        onPointerOver={handleOver}
+        onPointerOut={handleOut}
       >
         <boxGeometry args={size} />
         <meshStandardMaterial
@@ -60,9 +71,14 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
       </mesh>
 
       {heatmapTexture && (
-        <mesh position={[0, size[1] / 2 + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh
+          position={[0, size[1] / 2 + 0.001, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          onPointerOver={handleOver}
+          onPointerOut={handleOut}
+        >
           <planeGeometry args={[size[0], size[2]]} />
-          <meshBasicMaterial map={heatmapTexture} transparent alphaTest={0.01} side={DoubleSide} />
+          <meshBasicMaterial map={heatmapTexture} transparent opacity={opacity} alphaTest={0.01} side={DoubleSide} />
         </mesh>
       )}
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { CanvasTexture, NearestFilter } from 'three'
@@ -66,6 +66,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
   }, [heatmapTextures, nanTransparent, layerKeys])
 
   const activeTextures = heatmapTextures ?? demoTextures
+  const [hoveredMatrixKey, setHoveredMatrixKey] = useState<string | null>(null)
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
   // z-offset where varm panels start (past all var column strips, each now GAP thick)
@@ -79,10 +80,11 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         position={[0, 0, 0]}
         size={[w, SLAB, d]}
         color={X_COLOR}
-        opacity={opacity}
+        opacity={hoveredMatrixKey && hoveredMatrixKey !== 'X' ? 0.05 : opacity}
         dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
         heatmapTexture={activeTextures?.X}
         hideBox={nanTransparent}
+        onHoverChange={(h) => setHoveredMatrixKey(h ? 'X' : null)}
       />
 
       {/* layers — same footprint as X, stacked below with gap between each */}
@@ -93,10 +95,11 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
           position={[0, -(i + 1) * (SLAB + GAP), 0]}
           size={[w, SLAB, d]}
           color={LAYER_COLORS[i % LAYER_COLORS.length]}
-          opacity={opacity}
+          opacity={hoveredMatrixKey && hoveredMatrixKey !== key ? 0.05 : opacity}
           dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
           heatmapTexture={activeTextures?.layers[key]}
           hideBox={nanTransparent}
+          onHoverChange={(h) => setHoveredMatrixKey(h ? key : null)}
         />
       ))}
 
