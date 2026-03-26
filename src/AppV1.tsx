@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
-import { useH5AD } from './hooks/useH5AD'
 import { AnnDataScene } from './components/AnnDataScene'
 import { getTheme } from './utils/theme'
-import type { AnnDataMetadata } from './types/anndata'
+import type { AnnDataMetadata, LoadingState } from './types/anndata'
 
 function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: string }) {
   return (
@@ -17,10 +16,11 @@ function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: strin
 interface AppV1Props {
   darkMode: boolean
   onToggleDarkMode: () => void
+  loadingState: LoadingState
+  onFileOpen: (file: File) => void
 }
 
-export function AppV1({ darkMode, onToggleDarkMode }: AppV1Props) {
-  const { loadingState, loadFile } = useH5AD()
+export function AppV1({ darkMode, onToggleDarkMode, loadingState, onFileOpen }: AppV1Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [opacity, setOpacity] = useState(0.95)
   const t = getTheme(darkMode)
@@ -65,7 +65,7 @@ export function AppV1({ darkMode, onToggleDarkMode }: AppV1Props) {
           style={{ display: 'none' }}
           onChange={(e) => {
             const file = e.target.files?.[0]
-            if (file) loadFile(file)
+            if (file) onFileOpen(file)
             e.target.value = ''
           }}
         />

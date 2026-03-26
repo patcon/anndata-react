@@ -6,8 +6,8 @@ import type { AnnDataMetadata, HeatmapSample, HeatmapTextureMap } from '../types
 
 const MAX_SAMPLE = 256
 
-function computeStride(dim: number): number {
-  return Math.max(1, Math.floor(dim / MAX_SAMPLE))
+function computeStride(dim: number, maxSamples = MAX_SAMPLE): number {
+  return Math.max(1, Math.floor(dim / maxSamples))
 }
 
 function sampledSize(dim: number, stride: number): number {
@@ -19,8 +19,9 @@ async function readDenseMatrix(
   path: string,
   n_obs: number,
   n_vars: number,
+  maxRowSamples = MAX_SAMPLE,
 ): Promise<HeatmapSample> {
-  const rowStride = computeStride(n_obs)
+  const rowStride = computeStride(n_obs, maxRowSamples)
   const colStride = computeStride(n_vars)
   const outRows = sampledSize(n_obs, rowStride)
   const outCols = sampledSize(n_vars, colStride)
@@ -47,8 +48,9 @@ async function readSparseCSRMatrix(
   path: string,
   n_obs: number,
   n_vars: number,
+  maxRowSamples = MAX_SAMPLE,
 ): Promise<HeatmapSample> {
-  const rowStride = computeStride(n_obs)
+  const rowStride = computeStride(n_obs, maxRowSamples)
   const colStride = computeStride(n_vars)
   const outRows = sampledSize(n_obs, rowStride)
   const outCols = sampledSize(n_vars, colStride)
@@ -95,11 +97,12 @@ async function readMatrix(
   path: string,
   n_obs: number,
   n_vars: number,
+  maxRowSamples = MAX_SAMPLE,
 ): Promise<HeatmapSample | null> {
   try {
     const item = f.get(path)
     if (item instanceof h5wasm.Dataset) {
-      return await readDenseMatrix(f, path, n_obs, n_vars)
+      return await readDenseMatrix(f, path, n_obs, n_vars, maxRowSamples)
     } else if (item instanceof h5wasm.Group) {
       // Check encoding type — only CSR supported
       const encType = (item as InstanceType<typeof h5wasm.Group>).attrs?.['encoding-type']
@@ -107,7 +110,7 @@ async function readMatrix(
         console.warn(`${path} is CSC format — heatmap not supported, skipping`)
         return null
       }
-      return await readSparseCSRMatrix(f, path, n_obs, n_vars)
+      return await readSparseCSRMatrix(f, path, n_obs, n_vars, maxRowSamples)
     }
   } catch (err) {
     console.warn(`Failed to read matrix at ${path}:`, err)
@@ -154,6 +157,7 @@ export function useHeatmapTextures(
   file: File | null,
   metadata: AnnDataMetadata | null,
   nanTransparent: boolean,
+  maxRowSamples = MAX_SAMPLE,
 ): { textures: HeatmapTextureMap | null; status: 'idle' | 'loading' | 'ready' | 'error' } {
   const [textures, setTextures] = useState<HeatmapTextureMap | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -183,10 +187,10 @@ export function useHeatmapTextures(
         const f = new h5wasm.File('/work/data.h5ad', 'r')
         const { n_obs, n_vars } = metadata!.dims
 
-        const xSample = await readMatrix(f, 'X', n_obs, n_vars)
+        const xSample = await readMatrix(f, 'X', n_obs, n_vars, maxRowSamples)
         const layerSamples: Record<string, HeatmapSample | null> = {}
         for (const key of metadata!.layerKeys) {
-          layerSamples[key] = await readMatrix(f, `layers/${key}`, n_obs, n_vars)
+          layerSamples[key] = await readMatrix(f, `layers/${key}`, n_obs, n_vars, maxRowSamples)
         }
 
         f.close()

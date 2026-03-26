@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
-import { useH5AD } from './hooks/useH5AD'
 import { useHeatmapTextures } from './hooks/useHeatmapTextures'
 import { AnnDataScene } from './components/AnnDataSceneV3'
 import { getTheme } from './utils/theme'
-import type { AnnDataMetadata } from './types/anndata'
+import type { AnnDataMetadata, LoadingState } from './types/anndata'
 
 function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: string }) {
   return (
@@ -18,21 +17,23 @@ function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: strin
 interface AppV3Props {
   darkMode: boolean
   onToggleDarkMode: () => void
+  loadingState: LoadingState
+  onFileOpen: (file: File) => void
+  currentFile: File | null
 }
 
-export function AppV3({ darkMode, onToggleDarkMode }: AppV3Props) {
-  const { loadingState, loadFile } = useH5AD()
+export function AppV3({ darkMode, onToggleDarkMode, loadingState, onFileOpen, currentFile }: AppV3Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [opacity, setOpacity] = useState(0.95)
-  const [heightScale, setHeightScale] = useState(0.1)
-  const [currentFile, setCurrentFile] = useState<File | null>(null)
+  const [heightScale, setHeightScale] = useState(0.26)
   const [nanTransparent, setNanTransparent] = useState(false)
   const t = getTheme(darkMode)
 
   const metadata = loadingState.status === 'loaded' ? loadingState.data : null
   const isLoading = loadingState.status === 'loading'
 
-  const { textures, status: heatmapStatus } = useHeatmapTextures(currentFile, metadata, nanTransparent)
+  const maxRowSamples = metadata ? Math.min(metadata.dims.n_obs, 2048) : 2048
+  const { textures, status: heatmapStatus } = useHeatmapTextures(currentFile, metadata, nanTransparent, maxRowSamples)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
@@ -71,10 +72,7 @@ export function AppV3({ darkMode, onToggleDarkMode }: AppV3Props) {
           style={{ display: 'none' }}
           onChange={(e) => {
             const file = e.target.files?.[0]
-            if (file) {
-              setCurrentFile(file)
-              loadFile(file)
-            }
+            if (file) onFileOpen(file)
             e.target.value = ''
           }}
         />

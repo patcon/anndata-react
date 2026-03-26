@@ -1,11 +1,22 @@
 import { useState } from 'react'
+import { useH5AD } from './hooks/useH5AD'
 import { AppV1 } from './AppV1'
 import { AppV2 } from './AppV2'
 import { AppV3 } from './AppV3'
 
 function App() {
-  const [version, setVersion] = useState<'v1' | 'v2' | 'v3'>('v2')
+  const [version, setVersion] = useState<'v1' | 'v2' | 'v3'>('v3')
   const [darkMode, setDarkMode] = useState(true)
+  const { loadingState, loadFile } = useH5AD()
+  const [currentFile, setCurrentFile] = useState<File | null>(null)
+
+  function handleFileOpen(file: File) {
+    setCurrentFile(file)
+    loadFile(file)
+  }
+
+  const toggleDark = () => setDarkMode(d => !d)
+  const sharedFileProps = { loadingState, onFileOpen: handleFileOpen }
 
   return (
     <>
@@ -13,7 +24,7 @@ function App() {
         position: 'fixed',
         top: 10,
         right: 16,
-        zIndex: 100,
+        zIndex: 200,
         display: 'flex',
         gap: '4px',
       }}>
@@ -36,11 +47,17 @@ function App() {
           </button>
         ))}
       </div>
-      {version === 'v1'
-        ? <AppV1 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
-        : version === 'v3'
-        ? <AppV3 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
-        : <AppV2 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />}
+
+      {/* All three versions stay mounted — visibility toggled so state persists */}
+      <div style={{ position: 'fixed', inset: 0, visibility: version === 'v1' ? 'visible' : 'hidden', pointerEvents: version === 'v1' ? 'auto' : 'none' }}>
+        <AppV1 {...sharedFileProps} darkMode={darkMode} onToggleDarkMode={toggleDark} />
+      </div>
+      <div style={{ position: 'fixed', inset: 0, visibility: version === 'v2' ? 'visible' : 'hidden', pointerEvents: version === 'v2' ? 'auto' : 'none' }}>
+        <AppV2 {...sharedFileProps} currentFile={currentFile} darkMode={darkMode} onToggleDarkMode={toggleDark} />
+      </div>
+      <div style={{ position: 'fixed', inset: 0, visibility: version === 'v3' ? 'visible' : 'hidden', pointerEvents: version === 'v3' ? 'auto' : 'none' }}>
+        <AppV3 {...sharedFileProps} currentFile={currentFile} darkMode={darkMode} onToggleDarkMode={toggleDark} />
+      </div>
     </>
   )
 }

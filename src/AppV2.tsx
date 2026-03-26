@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
-import { useH5AD } from './hooks/useH5AD'
 import { useHeatmapTextures } from './hooks/useHeatmapTextures'
 import { AnnDataScene } from './components/AnnDataScene'
 import { getTheme } from './utils/theme'
-import type { AnnDataMetadata } from './types/anndata'
+import type { AnnDataMetadata, LoadingState } from './types/anndata'
 
 function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: string }) {
   return (
@@ -18,13 +17,14 @@ function DimensionSummary({ data, color }: { data: AnnDataMetadata; color: strin
 interface AppV2Props {
   darkMode: boolean
   onToggleDarkMode: () => void
+  loadingState: LoadingState
+  onFileOpen: (file: File) => void
+  currentFile: File | null
 }
 
-export function AppV2({ darkMode, onToggleDarkMode }: AppV2Props) {
-  const { loadingState, loadFile } = useH5AD()
+export function AppV2({ darkMode, onToggleDarkMode, loadingState, onFileOpen, currentFile }: AppV2Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [opacity, setOpacity] = useState(0.95)
-  const [currentFile, setCurrentFile] = useState<File | null>(null)
   const [nanTransparent, setNanTransparent] = useState(false)
   const t = getTheme(darkMode)
 
@@ -70,10 +70,7 @@ export function AppV2({ darkMode, onToggleDarkMode }: AppV2Props) {
           style={{ display: 'none' }}
           onChange={(e) => {
             const file = e.target.files?.[0]
-            if (file) {
-              setCurrentFile(file)
-              loadFile(file)
-            }
+            if (file) onFileOpen(file)
             e.target.value = ''
           }}
         />
