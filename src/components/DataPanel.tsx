@@ -1,7 +1,11 @@
 import { useState, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Text, Html } from '@react-three/drei'
 import type { Mesh } from 'three'
-import { Color } from 'three'
+import { Color, Vector3 } from 'three'
+
+const _worldPos = new Vector3()
+const _toCamera = new Vector3()
 
 interface DataPanelProps {
   label: string
@@ -17,9 +21,24 @@ interface DataPanelProps {
 export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center' }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<Mesh>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const textRef = useRef<any>(null)
 
   const baseColor = new Color(color)
   const emissiveColor = hovered ? baseColor.clone().multiplyScalar(0.3) : new Color(0, 0, 0)
+
+  const flippedAnchor = { left: 'right', center: 'center', right: 'left' } as const
+
+  useFrame(({ camera }) => {
+    const t = textRef.current
+    if (!t) return
+    t.getWorldPosition(_worldPos)
+    _toCamera.subVectors(camera.position, _worldPos)
+    const dot = _toCamera.x * Math.sin(labelRotationY) + _toCamera.z * Math.cos(labelRotationY)
+    const flipped = dot < 0
+    t.rotation.y = flipped ? labelRotationY + Math.PI : labelRotationY
+    t.anchorX = flipped ? flippedAnchor[labelAnchorX] : labelAnchorX
+  })
 
   return (
     <group position={position}>
@@ -38,8 +57,8 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
       </mesh>
 
       <Text
+        ref={textRef}
         position={[0, size[1] / 2 + 0.25, size[2] / 2 + 0.05]}
-        rotation={[0, labelRotationY, 0]}
         fontSize={0.3}
         color="white"
         anchorX={labelAnchorX}
