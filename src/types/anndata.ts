@@ -17,6 +17,17 @@ export interface AnnDataMetadata {
   fileName: string
 }
 
+export interface HeatmapSample {
+  data: Float32Array
+  rows: number
+  cols: number
+}
+
+export interface HeatmapTextureMap {
+  X: import('three').CanvasTexture | null
+  layers: Record<string, import('three').CanvasTexture | null>
+}
+
 export type LoadingState =
   | { status: 'idle' }
   | { status: 'loading'; progress?: string }

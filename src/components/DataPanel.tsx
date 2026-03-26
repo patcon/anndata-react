@@ -1,8 +1,8 @@
 import { useState, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text, Html } from '@react-three/drei'
-import type { Mesh } from 'three'
-import { Color, Vector3 } from 'three'
+import type { Mesh, CanvasTexture } from 'three'
+import { Color, Vector3, DoubleSide } from 'three'
 
 const _worldPos = new Vector3()
 const _toCamera = new Vector3()
@@ -16,9 +16,10 @@ interface DataPanelProps {
   dimInfo?: string
   labelRotationY?: number
   labelAnchorX?: 'left' | 'center' | 'right'
+  heatmapTexture?: CanvasTexture | null
 }
 
-export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center' }: DataPanelProps) {
+export function DataPanel({ label, position, size, color, opacity = 0.85, dimInfo, labelRotationY = 0, labelAnchorX = 'center', heatmapTexture }: DataPanelProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<Mesh>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -55,6 +56,13 @@ export function DataPanel({ label, position, size, color, opacity = 0.85, dimInf
           emissive={emissiveColor}
         />
       </mesh>
+
+      {heatmapTexture && (
+        <mesh position={[0, size[1] / 2 + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[size[0], size[2]]} />
+          <meshBasicMaterial map={heatmapTexture} transparent alphaTest={0.01} side={DoubleSide} />
+        </mesh>
+      )}
 
       <Text
         ref={textRef}

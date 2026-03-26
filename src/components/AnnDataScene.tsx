@@ -1,7 +1,10 @@
+import { useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { CanvasTexture } from 'three'
 import { DataPanel } from './DataPanel'
-import type { AnnDataMetadata } from '../types/anndata'
+import type { AnnDataMetadata, HeatmapTextureMap } from '../types/anndata'
+import { paintHeatmapCanvas, generateDemoHeatmap } from '../utils/heatmap'
 
 const DEMO_METADATA: AnnDataMetadata = {
   dims: { n_obs: 2638, n_vars: 1838 },
@@ -35,12 +38,28 @@ const X_COLOR = '#6aac35'
 interface SceneContentProps {
   metadata: AnnDataMetadata
   opacity: number
+  heatmapTextures?: HeatmapTextureMap | null
+  nanTransparent?: boolean
 }
 
-function SceneContent({ metadata, opacity: opacityProp }: SceneContentProps) {
+function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTransparent = false }: SceneContentProps) {
   const { dims, layerKeys, obsmKeys, varmKeys, obsmDims, varmDims, obsColKeys, varColKeys } = metadata
   const { w, d } = computeScale(dims.n_obs, dims.n_vars)
   const opacity = opacityProp
+
+  const demoTextures = useMemo<HeatmapTextureMap | null>(() => {
+    if (heatmapTextures) return null
+    const xCanvas = paintHeatmapCanvas(generateDemoHeatmap(64, 64, 42), 64, 64, nanTransparent)
+    const layerCanvases = layerKeys.map((_, i) =>
+      paintHeatmapCanvas(generateDemoHeatmap(64, 64, 43 + i), 64, 64, nanTransparent)
+    )
+    return {
+      X: new CanvasTexture(xCanvas),
+      layers: Object.fromEntries(layerKeys.map((k, i) => [k, new CanvasTexture(layerCanvases[i])])),
+    }
+  }, [heatmapTextures, nanTransparent, layerKeys])
+
+  const activeTextures = heatmapTextures ?? demoTextures
   const SLAB = 0.05  // thickness of flat panels
   const GAP = 0.4   // space between adjacent objects
   // z-offset where varm panels start (past all var column strips)
@@ -56,6 +75,7 @@ function SceneContent({ metadata, opacity: opacityProp }: SceneContentProps) {
         color={X_COLOR}
         opacity={opacity}
         dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
+        heatmapTexture={activeTextures?.X}
       />
 
       {/* layers — same footprint as X, stacked below with gap between each */}
@@ -68,6 +88,7 @@ function SceneContent({ metadata, opacity: opacityProp }: SceneContentProps) {
           color={LAYER_COLORS[i % LAYER_COLORS.length]}
           opacity={opacity}
           dimInfo={`${dims.n_obs} obs × ${dims.n_vars} vars`}
+          heatmapTexture={activeTextures?.layers[key]}
         />
       ))}
 
@@ -140,11 +161,12 @@ function SceneContent({ metadata, opacity: opacityProp }: SceneContentProps) {
 interface AnnDataSceneProps {
   metadata: AnnDataMetadata | null
   opacity: number
+  heatmapTextures?: HeatmapTextureMap | null
+  nanTransparent?: boolean
 }
 
-export function AnnDataScene({ metadata, opacity }: AnnDataSceneProps) {
+export function AnnDataScene({ metadata, opacity, heatmapTextures, nanTransparent }: AnnDataSceneProps) {
   const activeMetadata = metadata ?? DEMO_METADATA
-  const isDemo = metadata === null
 
   return (
     <Canvas
@@ -155,7 +177,12 @@ export function AnnDataScene({ metadata, opacity }: AnnDataSceneProps) {
       <directionalLight position={[10, 10, 5]} intensity={0.8} />
       <OrbitControls enableDamping dampingFactor={0.05} />
       <gridHelper args={[30, 30, '#2e303a', '#232530']} />
-      <SceneContent metadata={activeMetadata} opacity={opacity} />
+      <SceneContent
+        metadata={activeMetadata}
+        opacity={opacity}
+        heatmapTextures={heatmapTextures}
+        nanTransparent={nanTransparent}
+      />
     </Canvas>
   )
 }
