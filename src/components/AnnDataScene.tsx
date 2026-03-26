@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import { DataPanel } from './DataPanel'
 import type { AnnDataMetadata } from '../types/anndata'
 
@@ -133,19 +133,6 @@ function SceneContent({ metadata, isDemo }: SceneContentProps) {
         )
       })}
 
-      {isDemo && (
-        <Html position={[0, 0.5, d / 2 + 1]} center>
-          <div style={{
-            color: 'rgba(255,255,255,0.5)',
-            fontSize: '13px',
-            fontFamily: 'system-ui, sans-serif',
-            pointerEvents: 'none',
-            whiteSpace: 'nowrap',
-          }}>
-            Demo — upload a .h5ad file to visualize real data
-          </div>
-        </Html>
-      )}
     </>
   )
 }
