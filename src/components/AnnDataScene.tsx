@@ -126,15 +126,16 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
         />
       ))}
 
-      {/* obsm — 3D blocks to the left of X; each panel 1-wide with gap between */}
+      {/* obsm — slabs to the left of X; width=GAP, height=k*GAP, depth=d (matches X side) */}
       {obsmKeys.map((key, i) => {
         const k = obsmDims[key] ?? 1
+        const h = k * GAP
         return (
           <DataPanel
             key={key}
             label={key}
-            position={[-(w / 2 + GAP + 0.5 + i * (1 + GAP)), -k / 2, 0]}
-            size={[1, k, d]}
+            position={[-(w / 2 + GAP + GAP / 2 + i * (GAP + GAP)), -h / 2, 0]}
+            size={[GAP, h, d]}
             color={OBSM_COLOR}
             opacity={opacity}
             dimInfo={`obsm['${key}'] — ${dims.n_obs} obs × ${k} dims`}
