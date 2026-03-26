@@ -23,10 +23,16 @@ const DEMO_METADATA: AnnDataMetadata = {
 
 const MAX_DIM = 10
 
+const MIN_ASPECT_RATIO = 10  // neither dimension can be more than 10x the other
+
 // X axis = n_vars direction, Z axis = n_obs direction, Y = vertical
 function computeScale(n_obs: number, n_vars: number) {
   const scale = MAX_DIM / Math.max(n_obs, n_vars)
-  return { w: n_vars * scale, d: n_obs * scale }
+  let w = n_vars * scale
+  let d = n_obs * scale
+  if (d / w > MIN_ASPECT_RATIO) w = d / MIN_ASPECT_RATIO
+  if (w / d > MIN_ASPECT_RATIO) d = w / MIN_ASPECT_RATIO
+  return { w, d }
 }
 
 const LAYER_COLORS = ['#4a9c2b', '#3d8a20', '#327815', '#27660a']
