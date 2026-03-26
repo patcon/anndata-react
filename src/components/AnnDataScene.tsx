@@ -48,7 +48,7 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
   const opacity = opacityProp
 
   const demoTextures = useMemo<HeatmapTextureMap | null>(() => {
-    if (heatmapTextures) return null
+    if (heatmapTextures !== null) return null  // undefined = v1 (no heatmap); real data = use it directly
     const DEMO_RES = 128
     const makeDemo = (seed: number) => {
       const tex = new CanvasTexture(
