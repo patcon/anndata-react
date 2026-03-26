@@ -20,8 +20,8 @@ Panels scale proportionally to actual data dimensions once a file is loaded. Bef
 ## Usage
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open `http://localhost:5173`, then click **Open .h5ad file** to load any AnnData file.
