@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import h5wasm from 'h5wasm'
-import { CanvasTexture } from 'three'
+import { CanvasTexture, NearestFilter } from 'three'
 import { paintHeatmapCanvas } from '../utils/heatmap'
 import type { AnnDataMetadata, HeatmapSample, HeatmapTextureMap } from '../types/anndata'
 
@@ -115,17 +115,25 @@ async function readMatrix(
   return null
 }
 
+function makeSharpTexture(canvas: HTMLCanvasElement): CanvasTexture {
+  const tex = new CanvasTexture(canvas)
+  tex.magFilter = NearestFilter
+  tex.minFilter = NearestFilter
+  tex.generateMipmaps = false
+  return tex
+}
+
 function buildTextures(
   raw: { X: HeatmapSample | null; layers: Record<string, HeatmapSample | null> },
   nanTransparent: boolean,
 ): HeatmapTextureMap {
   const xTex = raw.X
-    ? new CanvasTexture(paintHeatmapCanvas(raw.X.data, raw.X.rows, raw.X.cols, nanTransparent))
+    ? makeSharpTexture(paintHeatmapCanvas(raw.X.data, raw.X.rows, raw.X.cols, nanTransparent))
     : null
   const layerTexs: Record<string, CanvasTexture | null> = {}
   for (const [key, sample] of Object.entries(raw.layers)) {
     layerTexs[key] = sample
-      ? new CanvasTexture(paintHeatmapCanvas(sample.data, sample.rows, sample.cols, nanTransparent))
+      ? makeSharpTexture(paintHeatmapCanvas(sample.data, sample.rows, sample.cols, nanTransparent))
       : null
   }
   return { X: xTex, layers: layerTexs }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import { CanvasTexture } from 'three'
+import { CanvasTexture, NearestFilter } from 'three'
 import { DataPanel } from './DataPanel'
 import type { AnnDataMetadata, HeatmapTextureMap } from '../types/anndata'
 import { paintHeatmapCanvas, generateDemoHeatmap } from '../utils/heatmap'
@@ -49,13 +49,19 @@ function SceneContent({ metadata, opacity: opacityProp, heatmapTextures, nanTran
 
   const demoTextures = useMemo<HeatmapTextureMap | null>(() => {
     if (heatmapTextures) return null
-    const xCanvas = paintHeatmapCanvas(generateDemoHeatmap(64, 64, 42), 64, 64, nanTransparent)
-    const layerCanvases = layerKeys.map((_, i) =>
-      paintHeatmapCanvas(generateDemoHeatmap(64, 64, 43 + i), 64, 64, nanTransparent)
-    )
+    const DEMO_RES = 128
+    const makeDemo = (seed: number) => {
+      const tex = new CanvasTexture(
+        paintHeatmapCanvas(generateDemoHeatmap(DEMO_RES, DEMO_RES, seed), DEMO_RES, DEMO_RES, nanTransparent)
+      )
+      tex.magFilter = NearestFilter
+      tex.minFilter = NearestFilter
+      tex.generateMipmaps = false
+      return tex
+    }
     return {
-      X: new CanvasTexture(xCanvas),
-      layers: Object.fromEntries(layerKeys.map((k, i) => [k, new CanvasTexture(layerCanvases[i])])),
+      X: makeDemo(42),
+      layers: Object.fromEntries(layerKeys.map((k, i) => [k, makeDemo(43 + i)])),
     }
   }, [heatmapTextures, nanTransparent, layerKeys])
 
