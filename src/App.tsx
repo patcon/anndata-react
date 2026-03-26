@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { AppV1 } from './AppV1'
 import { AppV2 } from './AppV2'
+import { AppV3 } from './AppV3'
 
 function App() {
-  const [version, setVersion] = useState<'v1' | 'v2'>('v2')
+  const [version, setVersion] = useState<'v1' | 'v2' | 'v3'>('v2')
   const [darkMode, setDarkMode] = useState(true)
 
   return (
@@ -16,7 +17,7 @@ function App() {
         display: 'flex',
         gap: '4px',
       }}>
-        {(['v1', 'v2'] as const).map(v => (
+        {(['v1', 'v2', 'v3'] as const).map(v => (
           <button
             key={v}
             onClick={() => setVersion(v)}
@@ -37,6 +38,8 @@ function App() {
       </div>
       {version === 'v1'
         ? <AppV1 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
+        : version === 'v3'
+        ? <AppV3 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
         : <AppV2 darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />}
     </>
   )
